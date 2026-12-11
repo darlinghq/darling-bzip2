@@ -7,8 +7,8 @@
    This file is part of bzip2/libbzip2, a program and library for
    lossless, block-sorting data compression.
 
-   bzip2/libbzip2 version 1.0.6 of 6 September 2010
-   Copyright (C) 1996-2010 Julian Seward <jseward@bzip.org>
+   bzip2/libbzip2 version 1.0.8 of 13 July 2019
+   Copyright (C) 1996-2019 Julian Seward <jseward@acm.org>
 
    Please read the WARNING, DISCLAIMER and PATENTS sections in the 
    README file.
@@ -128,12 +128,12 @@
 #if BZ_LCCWIN32
 #   include <io.h>
 #   include <fcntl.h>
-#   include <sys\stat.h>
+#   include <sys/stat.h>
 
 #   define NORETURN       /**/
 #   define PATH_SEP       '\\'
-#   define MY_LSTAT       _stat
-#   define MY_STAT        _stat
+#   define MY_LSTAT       _stati64
+#   define MY_STAT        _stati64
 #   define MY_S_ISREG(x)  ((x) & _S_IFREG)
 #   define MY_S_ISDIR(x)  ((x) & _S_IFDIR)
 
@@ -224,6 +224,9 @@ static void    compressedStreamEOF   ( void )        NORETURN;
 
 static void    copyFileName ( Char*, Char* );
 static void*   myMalloc     ( Int32 );
+#ifdef __APPLE__
+static void    apply_attrs(int inFd, int outFd);
+#endif
 static void    applySavedFileAttrToOutputFile ( IntNative fd );
 
 
@@ -344,6 +347,13 @@ void compressStream ( FILE *stream, FILE *zStream )
 
    if (ferror(stream)) goto errhandler_io;
    if (ferror(zStream)) goto errhandler_io;
+#ifdef __APPLE__
+   /*
+    * Apply EAs/ACLs early and often to properly propagate, e.g., quarantine
+    * status even on error.
+    */
+   apply_attrs(fileno(stream), fileno(zStream));
+#endif
 
    bzf = BZ2_bzWriteOpen ( &bzerr, zStream, 
                            blockSize100k, verbosity, workFactor );   
@@ -452,6 +462,13 @@ Bool uncompressStream ( FILE *zStream, FILE *stream )
 
    if (ferror(stream)) goto errhandler_io;
    if (ferror(zStream)) goto errhandler_io;
+#ifdef __APPLE__
+   /*
+    * Apply EAs/ACLs early and often to properly propagate, e.g., quarantine
+    * status even on error.
+    */
+   apply_attrs(fileno(zStream), fileno(stream));
+#endif
 
    while (True) {
 
@@ -558,7 +575,7 @@ static
 Bool testStream ( FILE *zStream )
 {
    BZFILE* bzf = NULL;
-   Int32   bzerr, bzerr_dummy, ret, nread, streamNo, i;
+   Int32   bzerr, bzerr_dummy, ret, streamNo, i;
    UChar   obuf[5000];
    UChar   unused[BZ_MAX_UNUSED];
    Int32   nUnused;
@@ -581,7 +598,7 @@ Bool testStream ( FILE *zStream )
       streamNo++;
 
       while (bzerr == BZ_OK) {
-         nread = BZ2_bzRead ( &bzerr, bzf, obuf, 5000 );
+         BZ2_bzRead ( &bzerr, bzf, obuf, 5000 );
          if (bzerr == BZ_DATA_ERROR_MAGIC) goto errhandler;
       }
       if (bzerr != BZ_STREAM_END) goto errhandler;
@@ -752,8 +769,8 @@ void panic ( const Char* s )
    fprintf ( stderr,
              "\n%s: PANIC -- internal consistency error:\n"
              "\t%s\n"
-             "\tThis is a BUG.  Please report it to me at:\n"
-             "\tjseward@bzip.org\n",
+             "\tThis is a BUG.  Please report it to:\n"
+             "\tbzip2-devel@sourceware.org\n",
              progName, s );
    showFileNames();
    cleanUpAndFail( 3 );
@@ -833,7 +850,7 @@ void mySIGSEGVorSIGBUScatcher ( IntNative n )
       "   The user's manual, Section 4.3, has more info on (1) and (2).\n"
       "   \n"
       "   If you suspect this is a bug in bzip2, or are unsure about (1)\n"
-      "   or (2), feel free to report it to me at: jseward@bzip.org.\n"
+      "   or (2), feel free to report it to: bzip2-devel@sourceware.org.\n"
       "   Section 4.3 of the user's manual describes the info a useful\n"
       "   bug report should have.  If the manual is available on your\n"
       "   system, please try and read it before mailing me.  If you don't\n"
@@ -856,7 +873,7 @@ void mySIGSEGVorSIGBUScatcher ( IntNative n )
       "   The user's manual, Section 4.3, has more info on (2) and (3).\n"
       "   \n"
       "   If you suspect this is a bug in bzip2, or are unsure about (2)\n"
-      "   or (3), feel free to report it to me at: jseward@bzip.org.\n"
+      "   or (3), feel free to report it to: bzip2-devel@sourceware.org.\n"
       "   Section 4.3 of the user's manual describes the info a useful\n"
       "   bug report should have.  If the manual is available on your\n"
       "   system, please try and read it before mailing me.  If you don't\n"
@@ -1067,7 +1084,7 @@ void applySavedTimeInfoToOutputFile ( Char *dstName )
 
 #ifdef __APPLE__
 static void
-clear_type_and_creator(char *path)
+clear_type_and_creator(int fd)
 {
 	struct attrlist alist;
 	struct {
@@ -1079,10 +1096,33 @@ clear_type_and_creator(char *path)
 	alist.bitmapcount = ATTR_BIT_MAP_COUNT;
 	alist.commonattr = ATTR_CMN_FNDRINFO;
 
-	if (!getattrlist(path, &alist, &abuf, sizeof(abuf), 0) && abuf.length == sizeof(abuf)) {
+	if (!fgetattrlist(fd, &alist, &abuf, sizeof(abuf), 0) && abuf.length == sizeof(abuf)) {
 		memset(abuf.info, 0, 8);
-		setattrlist(path, &alist, abuf.info, sizeof(abuf.info), 0);
+		fsetattrlist(fd, &alist, abuf.info, sizeof(abuf.info), 0);
 	}
+}
+
+static void
+apply_attrs(int inFd, int outFd)
+{
+    IntNative retVal;
+
+    /*
+     * ENOTSUP isn't fatal because we may be compressing or decompressing from
+     * a pipe.  If our destination is a pipe, we may get an EINVAL instead, in
+     * which case we'll only propagate if the out file is known to be a regular
+     * file.
+     */
+    retVal = fcopyfile(inFd, outFd, 0, COPYFILE_ACL | COPYFILE_XATTR);
+    if (retVal != 0 && errno != ENOTSUP) {
+       struct stat sb;
+
+       if (fstat(outFd, &sb) == 0 && S_ISREG(sb.st_mode))
+           ioError();
+    }
+
+    if (retVal == 0)
+       clear_type_and_creator(outFd);
 }
 #endif /* __APPLE__ */
 
@@ -1096,10 +1136,6 @@ void applySavedFileAttrToOutputFile ( IntNative fd )
    ERROR_IF_NOT_ZERO ( retVal );
 
    (void) fchown ( fd, fileMetaInfo.st_uid, fileMetaInfo.st_gid );
-#if __APPLE__
-    copyfile(inName, outName, 0, COPYFILE_ACL | COPYFILE_XATTR);
-    clear_type_and_creator(outName);
-#endif
    /* chown() will in many cases return with EPERM, which can
       be safely ignored.
    */
@@ -1635,11 +1671,11 @@ void license ( void )
     "bzip2, a block-sorting file compressor.  "
     "Version %s.\n"
     "   \n"
-    "   Copyright (C) 1996-2010 by Julian Seward.\n"
+    "   Copyright (C) 1996-2019 by Julian Seward.\n"
     "   \n"
     "   This program is free software; you can redistribute it and/or modify\n"
     "   it under the terms set out in the LICENSE file, which is included\n"
-    "   in the bzip2-1.0.6 source distribution.\n"
+    "   in the bzip2 source distribution.\n"
     "   \n"
     "   This program is distributed in the hope that it will be useful,\n"
     "   but WITHOUT ANY WARRANTY; without even the implied warranty of\n"
@@ -2034,12 +2070,14 @@ IntNative main ( IntNative argc, Char *argv[] )
             testf ( aa->name );
 	 }
       }
-      if (testFailsExist && noisy) {
-         fprintf ( stderr,
-           "\n"
-           "You can use the `bzip2recover' program to attempt to recover\n"
-           "data from undamaged sections of corrupted files.\n\n"
-         );
+      if (testFailsExist) {
+	 if (noisy) {
+            fprintf ( stderr,
+               "\n"
+               "You can use the `bzip2recover' program to attempt to recover\n"
+               "data from undamaged sections of corrupted files.\n\n"
+            );
+	 }
          setExit(2);
          exit(exitValue);
       }

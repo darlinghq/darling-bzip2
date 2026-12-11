@@ -7,6 +7,20 @@
 	objects = {
 
 /* Begin PBXAggregateTarget section */
+		2AFAF1112F554B5900CDBE6D /* tests */ = {
+			isa = PBXAggregateTarget;
+			buildConfigurationList = 2AFAF1122F554B5900CDBE6D /* Build configuration list for PBXAggregateTarget "tests" */;
+			buildPhases = (
+				2AFAF1162F554B7F00CDBE6D /* Copy Test Scripts */,
+				2AFAF11A2F554BAD00CDBE6D /* Copy Test Plist */,
+			);
+			dependencies = (
+			);
+			name = tests;
+			packageProductDependencies = (
+			);
+			productName = tests;
+		};
 		FD7ABC9614770045007D197F /* bzip2_libs */ = {
 			isa = PBXAggregateTarget;
 			buildConfigurationList = FD7ABC9814770045007D197F /* Build configuration list for PBXAggregateTarget "bzip2_libs" */;
@@ -27,6 +41,7 @@
 				FD7ABCA0147700EE007D197F /* PBXTargetDependency */,
 				FD7ABCA2147700EF007D197F /* PBXTargetDependency */,
 				FD7ABCA4147700F1007D197F /* PBXTargetDependency */,
+				2AFAF1152F554B6900CDBE6D /* PBXTargetDependency */,
 			);
 			name = bzip2_executables;
 			productName = bzip2_executables;
@@ -76,6 +91,10 @@
 /* End PBXAggregateTarget section */
 
 /* Begin PBXBuildFile section */
+		2AFAF1172F554B9F00CDBE6D /* test_bzip2.sh in Copy Test Scripts */ = {isa = PBXBuildFile; fileRef = 2AFAF10D2F554B0300CDBE6D /* test_bzip2.sh */; };
+		2AFAF1182F554BA300CDBE6D /* test_bzip2recover.sh in Copy Test Scripts */ = {isa = PBXBuildFile; fileRef = 2AFAF10E2F554B0300CDBE6D /* test_bzip2recover.sh */; };
+		2AFAF1192F554BA700CDBE6D /* test_common.sh in Copy Test Scripts */ = {isa = PBXBuildFile; fileRef = 2AFAF10F2F554B0300CDBE6D /* test_common.sh */; };
+		2AFAF11B2F554BDE00CDBE6D /* bzip2.plist in Copy Test Plist */ = {isa = PBXBuildFile; fileRef = 2AFAF10C2F554B0300CDBE6D /* bzip2.plist */; };
 		2C19EB461886FCDA003C194D /* crc32vec.s in Sources */ = {isa = PBXBuildFile; fileRef = 2C19EB451886FCCE003C194D /* crc32vec.s */; };
 		2C19EB471886FCDB003C194D /* crc32vec.s in Sources */ = {isa = PBXBuildFile; fileRef = 2C19EB451886FCCE003C194D /* crc32vec.s */; };
 		2C4E91CF18638FA600841850 /* crc32vec.s in Sources */ = {isa = PBXBuildFile; fileRef = 2C4E91CE18638E6000841850 /* crc32vec.s */; };
@@ -106,6 +125,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		2AFAF1142F554B6900CDBE6D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FD9B87C6104C7D8B0096D791 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2AFAF1112F554B5900CDBE6D;
+			remoteInfo = tests;
+		};
 		FD7ABC9A1477004C007D197F /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = FD9B87C6104C7D8B0096D791 /* Project object */;
@@ -165,10 +191,34 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		2AFAF1162F554B7F00CDBE6D /* Copy Test Scripts */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 8;
+			dstPath = /AppleInternal/Tests/bzip2;
+			dstSubfolderSpec = 0;
+			files = (
+				2AFAF1172F554B9F00CDBE6D /* test_bzip2.sh in Copy Test Scripts */,
+				2AFAF1182F554BA300CDBE6D /* test_bzip2recover.sh in Copy Test Scripts */,
+				2AFAF1192F554BA700CDBE6D /* test_common.sh in Copy Test Scripts */,
+			);
+			name = "Copy Test Scripts";
+			runOnlyForDeploymentPostprocessing = 1;
+		};
+		2AFAF11A2F554BAD00CDBE6D /* Copy Test Plist */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 8;
+			dstPath = /AppleInternal/CoreOS/BATS/unit_tests;
+			dstSubfolderSpec = 0;
+			files = (
+				2AFAF11B2F554BDE00CDBE6D /* bzip2.plist in Copy Test Plist */,
+			);
+			name = "Copy Test Plist";
+			runOnlyForDeploymentPostprocessing = 1;
+		};
 		FD9B88A8104C8F090096D791 /* Copy Scripts */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 8;
-			dstPath = "/usr/bin";
+			dstPath = /usr/bin;
 			dstSubfolderSpec = 0;
 			files = (
 				FD9B88AC104C8F3B0096D791 /* bzdiff in Copy Scripts */,
@@ -180,7 +230,7 @@
 		FD9B88C4104C93630096D791 /* Copy Man Pages */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 8;
-			dstPath = "/usr/share/man/man1";
+			dstPath = /usr/share/man/man1;
 			dstSubfolderSpec = 0;
 			files = (
 				FD9B88CB104C93D70096D791 /* bzdiff.1 in Copy Man Pages */,
@@ -193,6 +243,10 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		2AFAF10C2F554B0300CDBE6D /* bzip2.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = bzip2.plist; sourceTree = "<group>"; };
+		2AFAF10D2F554B0300CDBE6D /* test_bzip2.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = test_bzip2.sh; sourceTree = "<group>"; };
+		2AFAF10E2F554B0300CDBE6D /* test_bzip2recover.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = test_bzip2recover.sh; sourceTree = "<group>"; };
+		2AFAF10F2F554B0300CDBE6D /* test_common.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = test_common.sh; sourceTree = "<group>"; };
 		2C19EB451886FCCE003C194D /* crc32vec.s */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.asm; name = crc32vec.s; path = bzip2/arm64/crc32vec.s; sourceTree = "<group>"; };
 		2C4E91CE18638E6000841850 /* crc32vec.s */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.asm; name = crc32vec.s; path = bzip2/x86_64/crc32vec.s; sourceTree = "<group>"; };
 		81A74C2C185E80F400B6A38B /* libs.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = libs.xcconfig; path = xcodeconfig/libs.xcconfig; sourceTree = "<group>"; };
@@ -257,6 +311,17 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		2AFAF1102F554B0300CDBE6D /* tests */ = {
+			isa = PBXGroup;
+			children = (
+				2AFAF10C2F554B0300CDBE6D /* bzip2.plist */,
+				2AFAF10D2F554B0300CDBE6D /* test_bzip2.sh */,
+				2AFAF10E2F554B0300CDBE6D /* test_bzip2recover.sh */,
+				2AFAF10F2F554B0300CDBE6D /* test_common.sh */,
+			);
+			path = tests;
+			sourceTree = "<group>";
+		};
 		FD9B87C4104C7D8B0096D791 = {
 			isa = PBXGroup;
 			children = (
@@ -267,6 +332,7 @@
 				FD9B8837104C82710096D791 /* Tools */,
 				FD9B88C3104C93630096D791 /* Documentation */,
 				FD9B87DA104C7E630096D791 /* Products */,
+				2AFAF1102F554B0300CDBE6D /* tests */,
 			);
 			sourceTree = "<group>";
 		};
@@ -418,16 +484,24 @@
 		FD9B87C6104C7D8B0096D791 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
+				LastUpgradeCheck = 1220;
+				TargetAttributes = {
+					2AFAF1112F554B5900CDBE6D = {
+						CreatedOnToolsVersion = 26.3;
+						ProvisioningStyle = Automatic;
+					};
+				};
 			};
 			buildConfigurationList = FD9B87C9104C7D8B0096D791 /* Build configuration list for PBXProject "bzip2" */;
 			compatibilityVersion = "Xcode 3.2";
-			developmentRegion = English;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				English,
-				Japanese,
-				French,
-				German,
+				ja,
+				Base,
+				en,
+				fr,
+				de,
 			);
 			mainGroup = FD9B87C4104C7D8B0096D791;
 			productRefGroup = FD9B87DA104C7E630096D791 /* Products */;
@@ -443,6 +517,7 @@
 				FD9B87FA104C7ECB0096D791 /* bzip2recover */,
 				FD9B880E104C7F830096D791 /* Scripts and Documentation */,
 				FD9B88D8104C96600096D791 /* testbots */,
+				2AFAF1112F554B5900CDBE6D /* tests */,
 			);
 		};
 /* End PBXProject section */
@@ -534,7 +609,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"$PROJECT_DIR\"/xcodescripts/testbot.sh";
+			shellScript = "\"$PROJECT_DIR\"/xcodescripts/testbot.sh\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -591,6 +666,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		2AFAF1152F554B6900CDBE6D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2AFAF1112F554B5900CDBE6D /* tests */;
+			targetProxy = 2AFAF1142F554B6900CDBE6D /* PBXContainerItemProxy */;
+		};
 		FD7ABC9B1477004C007D197F /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = FD9B87D8104C7E630096D791 /* libbz2.dylib */;
@@ -634,10 +714,19 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		2AFAF1132F554B5900CDBE6D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
 		FD7ABC9714770045007D197F /* Release */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 81A74C2C185E80F400B6A38B /* libs.xcconfig */;
 			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Release;
@@ -646,6 +735,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 81A74C2D185E828C00B6A38B /* executables.xcconfig */;
 			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Release;
@@ -654,6 +744,28 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 81A74C2E185E834500B6A38B /* base.xcconfig */;
 			buildSettings = {
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 			};
 			name = Release;
 		};
@@ -661,6 +773,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 81A74C2C185E80F400B6A38B /* libs.xcconfig */;
 			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = YES;
 				PRODUCT_NAME = bz2.1.0;
 			};
 			name = Release;
@@ -668,6 +781,7 @@
 		FD9B87E2104C7E840096D791 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = YES;
 				COPY_PHASE_STRIP = NO;
 				INSTALL_PATH = /usr/local/lib;
 				PRODUCT_NAME = bz2;
@@ -680,6 +794,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 81A74C2D185E828C00B6A38B /* executables.xcconfig */;
 			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = YES;
 				PRODUCT_NAME = bzip2;
 			};
 			name = Release;
@@ -688,6 +803,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 81A74C2D185E828C00B6A38B /* executables.xcconfig */;
 			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = YES;
 				PRODUCT_NAME = bzip2recover;
 			};
 			name = Release;
@@ -695,6 +811,7 @@
 		FD9B880C104C7F730096D791 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = YES;
 				PRODUCT_NAME = buildall;
 			};
 			name = Release;
@@ -702,6 +819,7 @@
 		FD9B880F104C7F830096D791 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = YES;
 				PRODUCT_NAME = "Scripts and Documentation";
 			};
 			name = Release;
@@ -709,6 +827,7 @@
 		FD9B88D9104C96600096D791 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = YES;
 				PRODUCT_NAME = testbots;
 			};
 			name = Release;
@@ -716,6 +835,14 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		2AFAF1122F554B5900CDBE6D /* Build configuration list for PBXAggregateTarget "tests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2AFAF1132F554B5900CDBE6D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		FD7ABC9814770045007D197F /* Build configuration list for PBXAggregateTarget "bzip2_libs" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

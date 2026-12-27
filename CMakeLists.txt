@@ -50,6 +50,19 @@ install(TARGETS bz2 DESTINATION libexec/darling/usr/lib)
 InstallSymlink("libbz2.1.0.dylib" "${CMAKE_INSTALL_PREFIX}/libexec/darling/usr/lib/libbz2.dylib")
 InstallSymlink("libbz2.1.0.dylib" "${CMAKE_INSTALL_PREFIX}/libexec/darling/usr/lib/libbz2.1.0.5.dylib")
 
+# The ppc slice (opt-in, see cmake/darling_ppc.cmake): plain C, the vectorised CRC is for the other slices
+if (DARLING_PPC)
+	darling_ppc_library(bz2
+		SOURCES ${bzip2_sources}
+		OUTPUT_NAME libbz2.1.0.dylib
+		INSTALL_NAME ${DYLIB_INSTALL_NAME}
+		COMPATIBILITY_VERSION ${DYLIB_COMPAT_VERSION}
+		CURRENT_VERSION ${DYLIB_CURRENT_VERSION}
+		LIBRARIES system_kernel system_c system_malloc platform
+		STATIC_LIBGCC)
+	darling_ppc_merge(bz2 bz2)
+endif ()
+
 if (NOT DARLING_NO_EXECUTABLES)
 	include(darling_exe)
 	include(InstallSymlink)
